@@ -137,19 +137,32 @@
     return G.colunas(itens.map(i => ({ ...i, valor: i.itens.length, lista: registrar(i.dica, i.itens) })));
   }
 
-  function achados(l) {
+  // cartões que explicam, cada um, por que aquele grupo merece acompanhamento
+  function destaques(l) {
     const lista = id => { const d = A.LISTAS.find(x => x.id === id); return l.filter(d.filtro).sort(d.ordem); };
     const origens = A.agrupar(l.filter(p => p.processo_origem), 'processo_origem').slice(0, 4);
     const blocos = origens.flatMap(g => g.itens);
     return [
-      ['critico', 'Crítico', lista('providenciar'), 'sobrestados já pedem providência', 'Prazo decorrido ou petição a avaliar.'],
-      ['critico', 'Crítico', lista('priopar'), 'prioritários parados há mais de 100 dias na vara', 'Prioridade marcada e sem andamento interno.'],
-      ['atencao', 'Atenção', lista('parados'), 'parados há mais de 100 dias dependendo da vara', 'Começar pelos mais antigos.'],
-      ['atencao', 'Atenção', lista('meta1'), 'com Meta 1 pendente em filas da vara', 'São os que a vara consegue movimentar agora.'],
-      ['atencao', 'Conferir', l.filter(p => !p.prioridade && p.faixa_idade), 'com autor 60+ sem marca de prioridade', 'Verificar o cadastro; pode haver óbito ou data de nascimento errada.'],
-      ['info', 'Oportunidade', blocos, `vêm de apenas ${origens.length} processos de origem`, `${pct(blocos.length, l.length)} do filtro. Avaliar despacho em lote.`]
-    ].filter(a => a[2].length).map(([tom, selo, itens, frase, acao]) =>
-      `<button class="achado ${tom}" data-lista="${registrar(`${selo}: ${frase}`, itens)}"><span class="selo">${selo}</span><span class="txt"><b>${num(itens.length)}</b> ${esc(frase)}<small>${esc(acao)}</small></span><span class="seta" aria-hidden="true">›</span></button>`).join('');
+      ['Sobrestados a retomar', lista('providenciar'),
+        'Estão em sobrestamento, mas a tarefa indica que o prazo acabou ou que há petição esperando análise.',
+        'Tarefa “Prazo decorrido” ou “Avaliar petição”'],
+      ['Prioritários sem andamento', lista('priopar'),
+        'Têm direito a tramitação prioritária e estão há muito tempo sem movimentação, dependendo de ato da vara.',
+        'Prioridade marcada, na fila da vara, mais de 100 dias sem movimentação'],
+      ['Parados na vara', lista('parados'),
+        'O próximo passo é interno e o processo não se move há mais de 100 dias.',
+        'Na fila da vara, mais de 100 dias sem movimentação'],
+      ['Meta 1 ao alcance da vara', lista('meta1'),
+        'A Meta 1 do CNJ trata de julgar ao menos o volume distribuído no ano. Estes pendentes estão em filas internas.',
+        'Meta 1 pendente e na fila da vara'],
+      ['Possíveis idosos sem prioridade', l.filter(p => !p.prioridade && p.faixa_idade),
+        'A idade do autor sugere direito à prioridade que não está marcada. Vale conferir o cadastro, inclusive óbito ou data errada.',
+        'Autor principal com 60 anos ou mais e prioridade “Não”'],
+      ['Mesma origem', blocos,
+        `Vêm de apenas ${origens.length} processos de origem (${pct(blocos.length, l.length)} do filtro). Podem admitir modelos e despachos em lote.`,
+        'Os maiores grupos por processo de origem']
+    ].filter(c => c[1].length).map(([titulo, itens, porque, criterio]) =>
+      `<button class="destaque" data-lista="${registrar(titulo, itens)}"><span class="titulo">${esc(titulo)}</span><span class="qtd"><b>${num(itens.length)}</b> processos</span><span class="porque">${esc(porque)}</span><span class="criterio"><em>Critério:</em> ${esc(criterio)}</span><span class="ver">Ver lista ›</span></button>`).join('');
   }
 
   const ordenarFaixas = grupos => [...A.FAIXAS.map(f => f[0]), 'Sem dado'].map(k => grupos.find(g => g.chave === k)).filter(Boolean);
@@ -166,7 +179,7 @@
           ${kpi('Conclusos para sentença', t(p => p.ordem_conclusao != null))}
           ${kpi('Meta 1 pendente', t(p => p.lista_metas.includes('1')))}
         </div><div class="grade">
-          <section class="cartao largo"><h3>O que atacar primeiro</h3><div class="achados">${achados(l) || '<p class="nota">Nada a destacar neste filtro.</p>'}</div></section>
+          <section class="cartao largo"><h3>Pontos para acompanhar</h3><p class="nota">Cada cartão mostra um grupo de processos, o motivo de estar aqui e o critério usado. Um processo pode aparecer em mais de um.</p><div class="destaques">${destaques(l) || '<p class="nota">Nada a destacar neste filtro.</p>'}</div></section>
           ${calor('Tempo sem movimentação por situação', 'Situação', A.agrupar(l, 'situacao_nome'), 'Quanto mais escuro, mais processos. Clique em uma célula para ver a lista.', 'faixa_mov')}
           <section class="cartao largo"><h3>Acervo pendente por ano da última distribuição</h3><p class="nota">É o estoque que continua pendente, não o total distribuído em cada ano.</p>${porAno(l)}</section>
           ${barras('Fase', A.agrupar(l, 'fase'))}
