@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestão do Acervo</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div id="app">
+    <aside>
+      <div class="marca"><b>GA</b><div><h1>Gestão do Acervo</h1><small>Painel das varas</small></div></div>
+      <nav id="abas">
+        <p>Visão geral</p>
+        <button data-aba="painel"><span>Painel</span></button>
+        <button data-aba="prioridade"><span>Fila prioritária</span></button>
+        <button data-aba="plano"><span>Plano de trabalho</span></button>
+        <p>Operação</p>
+        <button data-aba="gargalos"><span>Gargalos</span></button>
+        <button data-aba="listas"><span>Listas de ação</span></button>
+        <button data-aba="metas"><span>Metas CNJ</span></button>
+        <button data-aba="gabinetes"><span>Gabinetes</span></button>
+        <button data-aba="blocos"><span>Demandas em bloco</span></button>
+        <p>Análise</p>
+        <button data-aba="partes"><span>Partes e valores</span></button>
+        <button data-aba="evolucao"><span>Evolução</span></button>
+        <button data-aba="qualidade"><span>Qualidade dos dados</span></button>
+        <button data-aba="processos"><span>Processos</span></button>
+        <p>Dados</p>
+        <button data-aba="importar"><span>Importar</span></button>
+      </nav>
+    </aside>
+    <div class="principal">
+      <header>
+        <div><h2 id="pagina">Painel</h2><p id="subtitulo"></p></div>
+        <div class="topo-dir"><select id="sel-importacao" aria-label="Planilha"></select><p id="resumo"></p></div>
+      </header>
+      <div id="filtros" hidden></div>
+      <main id="conteudo"></main>
+    </div>
+  </div>
+
+  <dialog id="lista">
+    <div class="lista-topo">
+      <h2 id="lista-titulo"></h2>
+      <div>
+        <input type="search" id="lista-busca" placeholder="Filtrar nesta lista…" aria-label="Filtrar nesta lista">
+        <button type="button" id="copiar" class="sec">Copiar números</button>
+        <button type="button" id="exportar">Exportar Excel</button>
+        <button type="button" id="imprimir" class="sec">Imprimir / PDF</button>
+        <button type="button" id="fechar" class="sec">Fechar</button>
+      </div>
+    </div>
+    <div id="lista-corpo"></div>
+  </dialog>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/planilha.js"></script>
+  <script src="js/analise.js"></script>
+  <script src="js/graficos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
